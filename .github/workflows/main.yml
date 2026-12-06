@@ -1,0 +1,41 @@
+name: Unit tests
+
+on: push
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Set up C++ compiler on Windows
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Run unit tests on Ubuntu
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -v
+
+      - name: Run unit tests on Windows
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: py -3 -m unittest discover -v
